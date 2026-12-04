@@ -1,0 +1,17 @@
+# Compilados
+out/
+*.class
+
+# Logs
+logs/
+
+# Certificados e chaves privadas
+certs/
+*.p12
+*.cer
+*.truststore
+
+# IDE e sistema
+.vscode/
+.DS_Store
+Thumbs.db
