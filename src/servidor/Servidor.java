@@ -14,18 +14,24 @@ import java.util.concurrent.Executors;
 public final class Servidor {
     private static final int PORTA_PADRAO = 5000;
     private static final int MAX_CONEXOES = 10;
-    private static final int TIMEOUT_MS = 60_000;
+    private static final int TIMEOUT_MS = 300_000;
     private static final int LIMITE_LINHA = 256;
 
     private static final String CAMINHO_KEYSTORE = "certs/servidor.p12";
     private static final String SENHA_KEYSTORE = System.getenv().getOrDefault("STUDIO_KEYSTORE_PASS", "studio123");
-    private static final String CHAVE_ADMIN = System.getenv().getOrDefault("STUDIO_ADMIN_KEY", "studio2026");
+    private static final String CHAVE_ADMIN = System.getenv("SALAO_ADMIN_KEY") != null
+            ? System.getenv("SALAO_ADMIN_KEY")
+            : System.getenv().getOrDefault("STUDIO_ADMIN_KEY", "jacineide2026");
 
     public static void main(String[] args) {
         int porta = args.length > 0 ? Integer.parseInt(args[0]) : PORTA_PADRAO;
 
         try {
-            RepositorioDados repositorio = new RepositorioDados("dados/procedimentos.csv", "dados/instituicao.csv");
+            RepositorioDados repositorio = new RepositorioDados(
+                    "dados/servicos.csv",
+                    "dados/instituicao.csv",
+                    "dados/agendamentos.csv"
+            );
             Autenticador autenticador = new Autenticador(CHAVE_ADMIN);
             AuditoriaLog auditoria = new AuditoriaLog("logs/servidor.log");
 
@@ -34,10 +40,10 @@ public final class Servidor {
             try (SSLServerSocket servidor = ConfiguracaoTLS.criarServidorTLS(
                     porta, CAMINHO_KEYSTORE, SENHA_KEYSTORE.toCharArray())) {
 
-                System.out.println("====================================================");
-                System.out.println(" Servidor Seguro (TLS) - Studio Adriana Butatá");
+                System.out.println("============================================================");
+                System.out.println(" Servidor Seguro (TLS) - Jacineide Santos Aconchego & Beleza");
                 System.out.println(" Porta: " + porta + " | Pool máximo: " + MAX_CONEXOES + " conexões");
-                System.out.println("====================================================");
+                System.out.println("============================================================");
 
                 while (true) {
                     SSLSocket cliente = (SSLSocket) servidor.accept();

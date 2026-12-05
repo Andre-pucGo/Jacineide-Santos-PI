@@ -37,13 +37,11 @@ public final class Cliente {
                 String opcao = teclado.nextLine().trim();
 
                 switch (opcao) {
-                    case "1" -> telaCatalogo(teclado, saida, entrada);
-                    case "2" -> telaCategorias(teclado, saida, entrada);
-                    case "3" -> telaPesquisar(teclado, saida, entrada);
-                    case "4" -> telaDetalhar(teclado, saida, entrada);
-                    case "5" -> telaSimples("HORÁRIOS DE ATENDIMENTO", "HORARIOS", teclado, saida, entrada);
-                    case "6" -> telaSimples("REGRAS E CONTATOS", "POLITICAS", teclado, saida, entrada);
-                    case "7" -> telaModoEstudio(teclado, saida, entrada);
+                    case "1" -> telaServicos(teclado, saida, entrada);
+                    case "2" -> telaHorariosLivres(teclado, saida, entrada, null);
+                    case "3" -> telaSolicitarAgendamento(teclado, saida, entrada, null, null);
+                    case "4" -> telaSimples("INFORMAÇÕES E CONTATOS", "INFO", teclado, saida, entrada);
+                    case "5" -> telaAreaJacineide(teclado, saida, entrada);
                     case "0" -> {
                         limparTela();
                         executarComando("SAIR", saida, entrada);
@@ -51,7 +49,7 @@ public final class Cliente {
                     }
                     default -> {
                         limparTela();
-                        System.out.println("Opção inválida. Digite um número de 0 a 7.");
+                        System.out.println("Opção inválida. Digite um número de 0 a 5.");
                         aguardarVoltar(teclado, "Voltar ao menu principal");
                     }
                 }
@@ -61,12 +59,12 @@ public final class Cliente {
         }
     }
 
-    private static void telaCatalogo(Scanner teclado, BufferedWriter saida, BufferedReader entrada) throws IOException {
+    private static void telaServicos(Scanner teclado, BufferedWriter saida, BufferedReader entrada) throws IOException {
         while (true) {
             limparTela();
-            System.out.println(">>> CATÁLOGO DE PROCEDIMENTOS <<<");
-            executarComando("LISTAR", saida, entrada);
-            System.out.println("1. Ver detalhes de um procedimento (por ID)");
+            System.out.println(">>> SERVIÇOS E VALORES <<<");
+            executarComando("SERVICOS", saida, entrada);
+            System.out.println("1. Consultar horários livres para um serviço");
             System.out.println("0. Voltar ao menu principal");
             System.out.print("Escolha uma opção: ");
             if (!teclado.hasNextLine()) {
@@ -77,68 +75,59 @@ public final class Cliente {
             if (op.equals("0")) {
                 return;
             } else if (op.equals("1")) {
-                System.out.print("Digite o ID do procedimento: ");
+                System.out.print("Digite o ID do serviço: ");
                 if (!teclado.hasNextLine()) {
                     return;
                 }
-                String id = teclado.nextLine().trim();
-                limparTela();
-                System.out.println(">>> DETALHES DO PROCEDIMENTO <<<");
-                executarComando("DETALHAR " + id, saida, entrada);
-                aguardarVoltar(teclado, "Voltar ao catálogo");
+                String servicoId = teclado.nextLine().trim();
+                telaHorariosLivres(teclado, saida, entrada, servicoId);
+                return;
             }
         }
     }
 
-    private static void telaCategorias(Scanner teclado, BufferedWriter saida, BufferedReader entrada) throws IOException {
+    private static void telaHorariosLivres(
+            Scanner teclado,
+            BufferedWriter saida,
+            BufferedReader entrada,
+            String servicoIdInicial
+    ) throws IOException {
+        String servicoId = servicoIdInicial;
+
         while (true) {
             limparTela();
-            System.out.println(">>> CATEGORIAS <<<");
-            executarComando("CATEGORIAS", saida, entrada);
-            System.out.println("1. Filtrar procedimentos por categoria");
-            System.out.println("0. Voltar ao menu principal");
-            System.out.print("Escolha uma opção: ");
-            if (!teclado.hasNextLine()) {
-                return;
-            }
-            String op = teclado.nextLine().trim();
+            System.out.println(">>> CONSULTAR HORÁRIOS LIVRES <<<");
 
-            if (op.equals("0")) {
-                return;
-            } else if (op.equals("1")) {
-                System.out.print("Digite o nome da categoria: ");
+            if (servicoId == null || servicoId.isBlank()) {
+                executarComando("SERVICOS", saida, entrada);
+                System.out.print("Informe o ID do serviço (ou 0 para voltar): ");
                 if (!teclado.hasNextLine()) {
                     return;
                 }
-                String categoria = teclado.nextLine().trim();
-                limparTela();
-                System.out.println(">>> PROCEDIMENTOS EM: " + categoria.toUpperCase() + " <<<");
-                executarComando("BUSCAR " + categoria, saida, entrada);
-                aguardarVoltar(teclado, "Voltar às categorias");
+                servicoId = teclado.nextLine().trim();
+                if (servicoId.equals("0")) {
+                    return;
+                }
             }
-        }
-    }
 
-    private static void telaPesquisar(Scanner teclado, BufferedWriter saida, BufferedReader entrada) throws IOException {
-        while (true) {
-            limparTela();
-            System.out.println(">>> PESQUISAR PROCEDIMENTO <<<");
-            System.out.print("Digite o termo de busca (ou 0 para voltar ao menu): ");
+            System.out.print("Informe a data no formato DD/MM/AAAA (ou 0 para voltar): ");
             if (!teclado.hasNextLine()) {
                 return;
             }
-            String termo = teclado.nextLine().trim();
-            if (termo.equals("0")) {
+            String data = teclado.nextLine().trim();
+            if (data.equals("0")) {
                 return;
             }
 
             limparTela();
-            System.out.println(">>> RESULTADO DA PESQUISA: " + termo + " <<<");
-            executarComando("BUSCAR " + termo, saida, entrada);
+            System.out.println(">>> HORÁRIOS LIVRES <<<");
+            boolean ok = executarComando("LIVRES " + data + " " + servicoId, saida, entrada);
 
             while (true) {
-                System.out.println("1. Nova pesquisa");
-                System.out.println("2. Ver detalhes de um procedimento (por ID)");
+                if (ok) {
+                    System.out.println("1. Solicitar agendamento nesta data");
+                }
+                System.out.println("2. Nova consulta de horários");
                 System.out.println("0. Voltar ao menu principal");
                 System.out.print("Escolha uma opção: ");
                 if (!teclado.hasNextLine()) {
@@ -148,57 +137,194 @@ public final class Cliente {
 
                 if (op.equals("0")) {
                     return;
-                } else if (op.equals("1")) {
-                    break;
+                } else if (ok && op.equals("1")) {
+                    telaSolicitarAgendamento(teclado, saida, entrada, data, servicoId);
+                    return;
                 } else if (op.equals("2")) {
-                    System.out.print("Digite o ID do procedimento: ");
+                    servicoId = null;
+                    break;
+                }
+            }
+        }
+    }
+
+    private static void telaSolicitarAgendamento(
+            Scanner teclado,
+            BufferedWriter saida,
+            BufferedReader entrada,
+            String dataPre,
+            String servicoIdPre
+    ) throws IOException {
+        limparTela();
+        System.out.println(">>> SOLICITAR AGENDAMENTO <<<");
+
+        String servicoId = servicoIdPre;
+        if (servicoId == null || servicoId.isBlank()) {
+            executarComando("SERVICOS", saida, entrada);
+            System.out.print("ID do serviço (ou 0 para cancelar): ");
+            if (!teclado.hasNextLine()) {
+                return;
+            }
+            servicoId = teclado.nextLine().trim();
+            if (servicoId.equals("0")) {
+                return;
+            }
+        } else {
+            System.out.println("Serviço selecionado: ID " + servicoId);
+        }
+
+        String data = dataPre;
+        if (data == null || data.isBlank()) {
+            System.out.print("Data desejada (DD/MM/AAAA): ");
+            if (!teclado.hasNextLine()) {
+                return;
+            }
+            data = teclado.nextLine().trim();
+        } else {
+            System.out.println("Data selecionada: " + data);
+        }
+
+        System.out.print("Horário desejado (HH:MM, ex.: 09:00): ");
+        if (!teclado.hasNextLine()) {
+            return;
+        }
+        String hora = teclado.nextLine().trim();
+
+        System.out.print("Nome da cliente: ");
+        if (!teclado.hasNextLine()) {
+            return;
+        }
+        String nome = teclado.nextLine().trim();
+
+        System.out.print("WhatsApp com DDD (ex.: 62991869230): ");
+        if (!teclado.hasNextLine()) {
+            return;
+        }
+        String telefone = teclado.nextLine().trim();
+
+        String comando = String.format("AGENDAR %s|%s|%s|%s|%s", data, hora, servicoId, nome, telefone);
+
+        limparTela();
+        System.out.println(">>> PROTOCOLO DO PEDIDO <<<");
+        executarComando(comando, saida, entrada);
+        aguardarVoltar(teclado, "Voltar ao menu principal");
+    }
+
+    private static void telaAreaJacineide(Scanner teclado, BufferedWriter saida, BufferedReader entrada) throws IOException {
+        limparTela();
+        System.out.println(">>> ÁREA DA JACINEIDE (ACESSO RESTRITO) <<<");
+        System.out.print("Informe a senha de acesso (ou 0 para voltar): ");
+        if (!teclado.hasNextLine()) {
+            return;
+        }
+        String senha = teclado.nextLine().trim();
+        if (senha.equals("0")) {
+            return;
+        }
+
+        limparTela();
+        boolean autenticado = executarComando("AUTH " + senha, saida, entrada);
+        if (!autenticado) {
+            aguardarVoltar(teclado, "Voltar ao menu principal");
+            return;
+        }
+
+        while (true) {
+            limparTela();
+            System.out.println("""
+                    --------------- ÁREA DA JACINEIDE ---------------
+                    1. Ver pedidos pendentes (confirmar ou recusar)
+                    2. Consultar agenda do dia
+                    3. Confirmar pedido por ID (gera link WhatsApp)
+                    4. Recusar pedido por ID
+                    5. Recarregar dados dos arquivos CSV
+                    0. Voltar ao menu principal
+                    -------------------------------------------------""");
+            System.out.print("Escolha uma opção: ");
+            if (!teclado.hasNextLine()) {
+                return;
+            }
+            String op = teclado.nextLine().trim();
+
+            switch (op) {
+                case "1" -> telaPedidosPendentes(teclado, saida, entrada);
+                case "2" -> {
+                    limparTela();
+                    System.out.println(">>> AGENDA DO DIA <<<");
+                    System.out.print("Informe a data (DD/MM/AAAA) ou pressione ENTER para hoje: ");
                     if (!teclado.hasNextLine()) {
                         return;
                     }
-                    String id = teclado.nextLine().trim();
+                    String data = teclado.nextLine().trim();
                     limparTela();
-                    System.out.println(">>> DETALHES DO PROCEDIMENTO <<<");
-                    executarComando("DETALHAR " + id, saida, entrada);
-                    aguardarVoltar(teclado, "Voltar ao menu principal");
+                    System.out.println(">>> AGENDA DO DIA <<<");
+                    executarComando(data.isEmpty() ? "AGENDA" : "AGENDA " + data, saida, entrada);
+                    aguardarVoltar(teclado, "Voltar à Área da Jacineide");
+                }
+                case "3" -> executarAcaoAgendamento("CONFIRMAR", "CONFIRMAR PEDIDO", teclado, saida, entrada);
+                case "4" -> executarAcaoAgendamento("RECUSAR", "RECUSAR PEDIDO", teclado, saida, entrada);
+                case "5" -> {
+                    limparTela();
+                    System.out.println(">>> RECARREGAR DADOS <<<");
+                    executarComando("RECARREGAR", saida, entrada);
+                    aguardarVoltar(teclado, "Voltar à Área da Jacineide");
+                }
+                case "0" -> {
                     return;
+                }
+                default -> {
+                    limparTela();
+                    System.out.println("Opção inválida.");
+                    aguardarVoltar(teclado, "Voltar à Área da Jacineide");
                 }
             }
         }
     }
 
-    private static void telaDetalhar(Scanner teclado, BufferedWriter saida, BufferedReader entrada) throws IOException {
+    private static void telaPedidosPendentes(Scanner teclado, BufferedWriter saida, BufferedReader entrada) throws IOException {
         while (true) {
             limparTela();
-            System.out.println(">>> DETALHES DO PROCEDIMENTO <<<");
-            System.out.print("Digite o ID do procedimento (ou 0 para voltar ao menu): ");
+            System.out.println(">>> PEDIDOS PENDENTES <<<");
+            executarComando("PENDENTES", saida, entrada);
+            System.out.println("1. Confirmar um pedido (por ID)");
+            System.out.println("2. Recusar um pedido (por ID)");
+            System.out.println("0. Voltar à Área da Jacineide");
+            System.out.print("Escolha uma opção: ");
             if (!teclado.hasNextLine()) {
                 return;
             }
-            String id = teclado.nextLine().trim();
-            if (id.equals("0")) {
+            String op = teclado.nextLine().trim();
+
+            if (op.equals("0")) {
                 return;
-            }
-
-            limparTela();
-            System.out.println(">>> DETALHES DO PROCEDIMENTO <<<");
-            executarComando("DETALHAR " + id, saida, entrada);
-
-            while (true) {
-                System.out.println("1. Consultar outro procedimento");
-                System.out.println("0. Voltar ao menu principal");
-                System.out.print("Escolha uma opção: ");
-                if (!teclado.hasNextLine()) {
-                    return;
-                }
-                String op = teclado.nextLine().trim();
-
-                if (op.equals("0")) {
-                    return;
-                } else if (op.equals("1")) {
-                    break;
-                }
+            } else if (op.equals("1")) {
+                executarAcaoAgendamento("CONFIRMAR", "CONFIRMAR PEDIDO", teclado, saida, entrada);
+            } else if (op.equals("2")) {
+                executarAcaoAgendamento("RECUSAR", "RECUSAR PEDIDO", teclado, saida, entrada);
             }
         }
+    }
+
+    private static void executarAcaoAgendamento(
+            String comandoBase,
+            String titulo,
+            Scanner teclado,
+            BufferedWriter saida,
+            BufferedReader entrada
+    ) throws IOException {
+        System.out.print("Digite o ID do agendamento (ou 0 para cancelar): ");
+        if (!teclado.hasNextLine()) {
+            return;
+        }
+        String id = teclado.nextLine().trim();
+        if (id.equals("0")) {
+            return;
+        }
+
+        limparTela();
+        System.out.println(">>> " + titulo + " <<<");
+        executarComando(comandoBase + " " + id, saida, entrada);
+        aguardarVoltar(teclado, "Voltar");
     }
 
     private static void telaSimples(
@@ -214,83 +340,23 @@ public final class Cliente {
         aguardarVoltar(teclado, "Voltar ao menu principal");
     }
 
-    private static void telaModoEstudio(Scanner teclado, BufferedWriter saida, BufferedReader entrada) throws IOException {
-        limparTela();
-        System.out.println(">>> MODO ESTÚDIO (ACESSO RESTRITO) <<<");
-        System.out.print("Informe a chave de acesso (ou 0 para voltar): ");
-        if (!teclado.hasNextLine()) {
-            return;
-        }
-        String chave = teclado.nextLine().trim();
-        if (chave.equals("0")) {
-            return;
-        }
-
-        limparTela();
-        boolean autenticado = executarComando("AUTH " + chave, saida, entrada);
-        if (!autenticado) {
-            aguardarVoltar(teclado, "Voltar ao menu principal");
-            return;
-        }
-
-        while (true) {
-            limparTela();
-            System.out.println("""
-                    ---------------- MODO ESTÚDIO ----------------
-                    1. Recarregar catálogo (CSV)
-                    2. Ver estatísticas de consultas
-                    0. Voltar ao menu principal
-                    ----------------------------------------------""");
-            System.out.print("Escolha uma opção: ");
-            if (!teclado.hasNextLine()) {
-                return;
-            }
-            String op = teclado.nextLine().trim();
-
-            switch (op) {
-                case "1" -> {
-                    limparTela();
-                    System.out.println(">>> ATUALIZAÇÃO DO CATÁLOGO <<<");
-                    executarComando("RECARREGAR", saida, entrada);
-                    aguardarVoltar(teclado, "Voltar ao Modo Estúdio");
-                }
-                case "2" -> {
-                    limparTela();
-                    System.out.println(">>> ESTATÍSTICAS DE CONSULTAS <<<");
-                    executarComando("ESTATISTICAS", saida, entrada);
-                    aguardarVoltar(teclado, "Voltar ao Modo Estúdio");
-                }
-                case "0" -> {
-                    return;
-                }
-                default -> {
-                    limparTela();
-                    System.out.println("Opção inválida.");
-                    aguardarVoltar(teclado, "Voltar ao Modo Estúdio");
-                }
-            }
-        }
-    }
-
     private static void exibirCabecalho(String protocolo) {
-        System.out.println("====================================================");
-        System.out.println("   Studio Adriana Butatá");
+        System.out.println("============================================================");
+        System.out.println("   Jacineide Santos Aconchego & Beleza");
         System.out.println("   Conexão protegida via " + protocolo);
-        System.out.println("====================================================");
+        System.out.println("============================================================");
     }
 
     private static void exibirMenuPrincipal() {
         System.out.println("""
-                ---------------- MENU DE CONSULTA ----------------
-                1. Catálogo de procedimentos
-                2. Ver categorias
-                3. Pesquisar procedimento
-                4. Detalhes do procedimento, sinal (50%) e agendamento
-                5. Horários de atendimento
-                6. Regras de agendamento, desmarcação e contatos
-                7. Modo Estúdio (equipe interna)
+                -------------------- MENU PRINCIPAL --------------------
+                1. Consultar serviços, durações e valores
+                2. Consultar horários livres
+                3. Solicitar agendamento
+                4. Informações, endereço e contatos do salão
+                5. Área da Jacineide (acesso restrito)
                 0. Sair
-                --------------------------------------------------""");
+                --------------------------------------------------------""");
     }
 
     private static boolean executarComando(String comando, BufferedWriter saida, BufferedReader entrada) throws IOException {
@@ -302,7 +368,7 @@ public final class Cliente {
             throw new IOException("Conexão encerrada pelo servidor.");
         }
 
-        System.out.println("====================================================");
+        System.out.println("============================================================");
         boolean sucesso = status.startsWith("OK");
         if (!sucesso) {
             System.out.println("[AVISO] " + status.replaceFirst("^ERRO\\s*", ""));
@@ -312,7 +378,7 @@ public final class Cliente {
         while ((linha = entrada.readLine()) != null && !linha.equals("FIM")) {
             System.out.println(linha);
         }
-        System.out.println("====================================================");
+        System.out.println("============================================================");
         return sucesso;
     }
 

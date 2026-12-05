@@ -1,0 +1,8 @@
+id;categoria;nome;duracao_min;valor;ativo
+1;Manicure;Manicure Simples;45;35.00;SIM
+2;Pedicure;Pedicure Simples;45;40.00;SIM
+3;Manicure e Pedicure;Pé e Mão;90;70.00;SIM
+4;Manicure;Esmaltação em Gel;60;65.00;SIM
+5;Cabelo;Corte Feminino;60;70.00;SIM
+6;Cabelo;Escova Modelada;60;60.00;SIM
+7;Cabelo;Hidratação Capilar;60;80.00;SIM
