@@ -17,7 +17,7 @@ public final class AuditoriaLog {
             Files.createDirectories(caminho.getParent());
         }
 
-        this.logger = Logger.getLogger("AuditoriaStudio");
+        this.logger = Logger.getLogger("AuditoriaJacineide");
         this.logger.setUseParentHandlers(false);
 
         FileHandler handler = new FileHandler(caminhoArquivo, true);
